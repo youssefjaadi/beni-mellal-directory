@@ -426,6 +426,17 @@ svg{display:block;flex:none}
 .lang-opt.on{background:#E7F6EC;color:var(--green);font-weight:800}
 .lang-opt:active{background:var(--line-2)}
 
+/* loading + error state while the data file is fetched */
+.boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:64px 24px;text-align:center}
+.boot-spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line-2);
+  border-top-color:var(--green);animation:bmspin .9s linear infinite}
+@keyframes bmspin{to{transform:rotate(360deg)}}
+.boot-txt{font-size:14.5px;font-weight:700;color:var(--text);margin:0}
+.boot-sub{font-size:13px;color:var(--muted);margin:0;max-width:260px;line-height:1.6}
+.boot-retry{margin-top:6px;padding:11px 22px;border:0;border-radius:14px;background:var(--green);
+  color:#fff;font:inherit;font-weight:800;font-size:14px}
+
 .visits{font-size:11.5px;color:#9a9a90;margin-top:7px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -907,7 +918,7 @@ svg{display:block;flex:none}
     var t = String(s == null ? '' : s).toLowerCase();
     if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return t
-      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
       .replace(/\u0649/g, '\u064A')
       .replace(/\u0629/g, '\u0647')
@@ -916,6 +927,69 @@ svg{display:block;flex:none}
       .replace(/[^\w\u0600-\u06FF]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+
+  /* ال at the start of a word is optional when matching */
+  function bare(t) {
+    return t.replace(/(^|\s)ال(?=[^\s])/g, '$1');
+  }
+  function normBoth(s) { return bare(norm(s)); }
+
+  /* ---------- favourites (device only) ---------- */
+  var FAV_KEY = 'bm_fav';
+  function favGet() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function favSet(list) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+    paintFavCount();
+  }
+  function isFav(slug) {
+    return favGet().some(function (x) { return x.s === slug; });
+  }
+  function toggleFav(b) {
+    var list = favGet().filter(function (x) { return x.s !== b.s; });
+    if (!isFav(b.s)) list.push({ s: b.s, n: b.n, c: b.c, ar: b.ar || '' });
+    favSet(list);
+    return isFav(b.s);
+  }
+  function paintFavCount() {
+    var n = favGet().length;
+    var badges = document.querySelectorAll('.fav-badge');
+    for (var i = 0; i < badges.length; i++) {
+      badges[i].textContent = n ? String(n) : '';
+      badges[i].style.display = n ? 'inline-block' : 'none';
+    }
+  }
+
+  /* ---------- per-business counters ---------- */
+  var NS = 'beni-mellal-directory';
+  function hit(kind, slug) {
+    try {
+      fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + kind + '-' + slug, { cache: 'no-store' });
+    } catch (e) {}
+  }
+  function countOf(kind, slug) {
+    return fetch('https://abacus.jasoncameron.dev/get/' + NS + '/' + kind + '-' + slug)
+      .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+      .then(function (j) { return j.value || 0; })
+      .catch(function () { return null; });
+  }
+  function dayKey(slug) { return 'bmv-day-' + slug; }
+  function countView(slug) {
+    var day = new Date().toISOString().slice(0, 10);
+    var last = null;
+    try { last = localStorage.getItem(dayKey(slug)); } catch (e) {}
+    if (last === day) return;
+    try { localStorage.setItem(dayKey(slug), day); } catch (e) {}
+    hit('v', slug);
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem('bm_seen') || '[]'); } catch (e) {}
+    if (seen.indexOf(slug) === -1) {
+      seen.unshift(slug);
+      try { localStorage.setItem('bm_seen', JSON.stringify(seen.slice(0, 40))); } catch (e) {}
+    }
   }
 
   /* ---------- forgiving search ---------- */
@@ -1089,6 +1163,8 @@ svg{display:block;flex:none}
       '<span class="brand-name">' + SITE + '</span></a>' +
       '<details class="menu"><summary aria-label="القائمة">' + icon('menu', 22) + '</summary>' +
       '<div class="menu-panel"><a class="menu-all" href="#/">كل الأنشطة</a>' +
+      '<a class="menu-fav" href="#/fav">المفضلة <span class="fav-badge"></span></a>' +
+      '<a class="menu-fav" href="#/stats">الإحصائيات</a>' +
       '<div class="menu-grid">' + links + '</div></div></details>' +
       '</div></header>';
   }
@@ -1100,6 +1176,7 @@ svg{display:block;flex:none}
         '<input id="q" type="search" placeholder="' + esc(placeholder) + '" autocomplete="off" aria-label="بحث"></div>' +
         '<button id="go" class="btn-go" type="button">بحث</button>' +
       '</div>' +
+      '<div id="sug" class="sug" hidden></div>' +
       '<select id="sub" class="sel" aria-label="التخصص"></select>' +
       '<select id="area" class="sel" aria-label="المنطقة"></select>' +
     '</section>';
@@ -1111,7 +1188,10 @@ svg{display:block;flex:none}
     if (b.ar) meta.push(b.ar);
     var metaHTML = meta.length
       ? '<p class="biz-meta">' + icon('pin', 13) + '<span>' + esc(meta.join(' · ')) + '</span></p>' : '';
-    return '<a class="card" href="#/b/' + b.s + '">' +
+    return '<div class="cardrow">' +
+      '<button class="fav-btn' + (isFav(b.s) ? ' on' : '') + '" type="button" data-fav="' + b.s + '" aria-label="حفظ">' +
+      (isFav(b.s) ? '♥' : '♡') + '</button>' +
+      '<a class="card" href="b/' + b.s + '/">' +
       '<div class="card-top">' +
         '<div class="tile">' + icon(b.ic, 22) + '</div>' +
         '<div class="card-main">' +
@@ -1120,7 +1200,7 @@ svg{display:block;flex:none}
         '</div>' +
       '</div>' +
       (b.d ? '<p class="biz-desc">' + esc(b.d) + '</p>' : '') +
-    '</a>';
+    '</a></div>';
   }
 
   function phonesOf(b) { return b.p || []; }
@@ -1189,6 +1269,8 @@ svg{display:block;flex:none}
           '<p class="biz-meta">' + esc(b.c) + (b.ar ? ' · ' + esc(b.ar) : '') + '</p></div></div>' +
         (b.d ? '<p class="biz-desc">' + esc(b.d) + '</p>' : '') +
         '<div class="actions">' + acts + '</div>' +
+        '<button class="fav" id="bizfav" type="button">' + (isFav(b.s) ? '♥<span>محفوظ</span>' : '♡<span>حفظ</span>') + '</button>' +
+        '<p class="cnt" id="bizcnt" hidden></p>' +
         (ph ? '<div class="phones">' + ph + '</div>' : '') +
         photosHTML +
         menuHTML +
@@ -1263,6 +1345,22 @@ svg{display:block;flex:none}
     area.innerHTML = ah;
   }
 
+  function bindFavs(root) {
+    var btns = (root || document).querySelectorAll('[data-fav]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var slug = this.getAttribute('data-fav');
+        var b = bySlug(slug);
+        if (!b) return;
+        var on = toggleFav(b);
+        this.className = 'fav-btn' + (on ? ' on' : '');
+        this.textContent = on ? '♥' : '♡';
+      });
+    }
+  }
+
   function bindList() {
     var q = document.getElementById('q');
     var go = document.getElementById('go');
@@ -1270,7 +1368,67 @@ svg{display:block;flex:none}
     var area = document.getElementById('area');
     var chips = document.querySelectorAll('.chip[data-sub]');
     var t;
-    q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(filterList, 120); });
+    var SUG = DATA.map(function (b) {
+      return { s: b.s, n: b.n, c: b.c, u: b.u, ar: b.ar, k: normBoth(b.n) + ' ' + normBoth(b.u) + ' ' + normBoth(b.c) };
+    });
+    var sugBox = document.getElementById('sug');
+    var sugIdx = -1;
+
+    function hideSug() { if (sugBox) { sugBox.hidden = true; sugBox.innerHTML = ''; sugIdx = -1; } }
+
+    function showSug() {
+      var qv = normBoth(q.value);
+      if (!qv || !sugBox) { hideSug(); return; }
+      var toks = qv.split(' ').filter(Boolean);
+      var hits = [];
+      for (var i = 0; i < SUG.length; i++) {
+        var it = SUG[i], ok = true, score = 0;
+        for (var j = 0; j < toks.length; j++) {
+          var p = it.k.indexOf(toks[j]);
+          if (p === -1) { ok = false; break; }
+          score += p === 0 ? 3 : (it.k.charAt(p - 1) === ' ' ? 2 : 1);
+        }
+        if (ok) hits.push({ it: it, sc: score });
+      }
+      hits.sort(function (a, b) { return b.sc - a.sc; });
+      hits = hits.slice(0, 8);
+      if (!hits.length) {
+        sugBox.innerHTML = '<p class="sug-empty">بلا نتيجة</p>';
+        sugBox.hidden = false;
+        return;
+      }
+      sugBox.innerHTML = hits.map(function (h) {
+        return '<a class="sug-item" href="b/' + h.it.s + '/"><span class="sug-n">' + esc(h.it.n) + '</span>' +
+          '<span class="sug-m">' + esc(h.it.c) + (h.it.ar ? ' · ' + esc(h.it.ar) : '') + '</span></a>';
+      }).join('');
+      sugBox.hidden = false;
+      sugIdx = -1;
+    }
+
+    q.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { filterList(); showSug(); }, 120);
+    });
+    q.addEventListener('keydown', function (e) {
+      var items = sugBox ? sugBox.querySelectorAll('.sug-item') : [];
+      if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        sugIdx = (sugIdx + 1) % items.length;
+        items[sugIdx].classList.add('on');
+        for (var i = 0; i < items.length; i++) if (i !== sugIdx) items[i].classList.remove('on');
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        sugIdx = (sugIdx - 1 + items.length) % items.length;
+        for (var k = 0; k < items.length; k++) items[k].classList.toggle('on', k === sugIdx);
+      } else if (e.key === 'Enter' && sugIdx > -1 && items[sugIdx]) {
+        e.preventDefault();
+        location.href = items[sugIdx].getAttribute('href');
+        return;
+      } else if (e.key === 'Escape') {
+        hideSug();
+      }
+    });
+    q.addEventListener('blur', function () { setTimeout(hideSug, 180); });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); q.blur(); filterList(); } });
     go.addEventListener('click', function () { q.blur(); filterList(); });
     sub.addEventListener('change', function () {
@@ -1424,7 +1582,7 @@ svg{display:block;flex:none}
       '<div id="empty" class="empty" hidden><p>لا نتائج مطابقة.</p>' +
       '<p class="empty-sub">جرب كلمة أخرى، أو غيّر التصنيف أو المنطقة.</p></div>' +
     '</main>';
-    fillSelects(); bindList(); filterList();
+    fillSelects(); bindList(); filterList(); bindFavs(); paintFavCount();
   }
 
   function viewCategory(c) {
@@ -1449,13 +1607,131 @@ svg{display:block;flex:none}
       '<div id="empty" class="empty" hidden><p>لا نتائج مطابقة.</p>' +
       '<p class="empty-sub">جرب كلمة أخرى، أو غيّر التخصص أو المنطقة.</p></div>' +
     '</main>';
-    fillSelects(); bindList(); filterList();
+    fillSelects(); bindList(); filterList(); bindFavs(); paintFavCount();
   }
 
   function viewBusiness(b) {
     cat = '';
     app.innerHTML = bizHTML(b);
     document.title = b.n + ' — ' + b.u + ' في بني ملال | ' + SITE;
+    var favBtn = document.getElementById('bizfav');
+    if (favBtn) {
+      favBtn.addEventListener('click', function () {
+        var on = toggleFav(b);
+        favBtn.className = 'fav' + (on ? ' on' : '');
+        favBtn.innerHTML = (on ? '♥' : '♡') + '<span>' + (on ? 'محفوظ' : 'حفظ') + '</span>';
+      });
+    }
+    /* counters: one view per day, clicks always */
+    countView(b.s);
+    var links = app.querySelectorAll('a[href^="tel:"], a[href*="wa.me"], a[href*="openstreetmap.org"]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', function () {
+        var h = this.getAttribute('href') || '';
+        hit(h.indexOf('tel:') === 0 ? 'tel' : (h.indexOf('wa.me') > -1 ? 'wa' : 'map'), b.s);
+      });
+    }
+    var cnt = document.getElementById('bizcnt');
+    if (cnt) {
+      setTimeout(function () {
+        Promise.all([countOf('v', b.s), countOf('wa', b.s), countOf('tel', b.s), countOf('map', b.s)]).then(function (v) {
+          if (v[0] === null) return;
+          var bits = [];
+          if (v[0] > 0) bits.push('شوهد ' + v[0] + ' مرة');
+          if (v[1] > 0) bits.push(v[1] + ' كليك على واتساب');
+          if (v[2] > 0) bits.push(v[2] + ' كليك على الهاتف');
+          if (v[3] > 0) bits.push(v[3] + ' كليك على الخريطة');
+          if (bits.length) { cnt.textContent = bits.join(' · '); cnt.hidden = false; }
+        });
+      }, 1000);
+    }
+  }
+
+
+  function viewFav() {
+    cat = '';
+    var list = favGet();
+    var rows = list.map(function (f) {
+      return '<div class="favrow"><a class="favrow-main" href="b/' + esc(f.s) + '/">' +
+        '<span class="favrow-n">' + esc(f.n) + '</span>' +
+        '<span class="favrow-m">' + esc(f.c) + (f.ar ? ' · ' + esc(f.ar) : '') + '</span></a>' +
+        '<button class="favrow-x" type="button" data-rm="' + esc(f.s) + '" aria-label="حذف">✕</button></div>';
+    }).join('');
+    app.innerHTML = '<main class="wrap">' +
+      '<p class="crumbs"><a href="#/">الرئيسية</a> <span>/</span> المفضلة</p>' +
+      '<div class="hero"><div class="hero-icon">♥</div><div class="hero-txt"><h1>المفضلة</h1>' +
+      '<p class="hero-sub">' + list.length + ' محفوظ</p></div></div>' +
+      (list.length ? '<div class="favlist">' + rows + '</div>'
+        : '<div class="empty"><p>ما زال ما حفظتي حتى واحد.</p>' +
+          '<p class="empty-sub">دق على القلب ♡ فاي نشاط باش تحفظو، وتلقاه هنا من بعد.</p></div>') +
+      '<p class="note">اللائحة محفوظة فهاد التيليفون وفهاد المتصفح بوحدهم، ما كتتبعش لتيليفون آخر.</p>' +
+      '</main>';
+    var xs = app.querySelectorAll('[data-rm]');
+    for (var i = 0; i < xs.length; i++) {
+      xs[i].addEventListener('click', function () {
+        var slug = this.getAttribute('data-rm');
+        favSet(favGet().filter(function (x) { return x.s !== slug; }));
+        viewFav();
+      });
+    }
+    document.title = 'المفضلة — ' + SITE;
+  }
+
+  function viewStats() {
+    cat = '';
+    app.innerHTML = '<main class="wrap">' +
+      '<p class="crumbs"><a href="#/">الرئيسية</a> <span>/</span> الإحصائيات</p>' +
+      '<div class="hero"><div class="hero-icon">📊</div><div class="hero-txt"><h1>الإحصائيات</h1>' +
+      '<p class="hero-sub">الأرقام التقريبية ديال الزيارات والكليكات</p></div></div>' +
+      '<p class="note">هاد الأرقام تقريبية: زيارة وحدة فكل نهار لكل متصفح، وأي واحد يقدر يزيدها بإعادة التحميل.</p>' +
+      '<div id="stats"><p class="note">كنقلبو على الأرقام…</p></div>' +
+      '</main>';
+    document.title = 'الإحصائيات — ' + SITE;
+    var box = document.getElementById('stats');
+    var cache = null;
+    try { cache = JSON.parse(sessionStorage.getItem('bm_stats') || 'null'); } catch (e) {}
+    var when = new Date().toLocaleDateString('ar-MA');
+    if (cache && cache.at && (Date.now() - cache.at) < 600000) {
+      renderStats(box, cache.rows, when);
+      return;
+    }
+    var rows = [], i = 0, running = 0, done = 0;
+    var LIMIT = 8;
+    function next() {
+      while (running < LIMIT && i < DATA.length) {
+        (function (b) {
+          running++;
+          countOf('v', b.s).then(function (v) {
+            if (v && v > 0) rows.push({ b: b, v: v });
+            running--; done++;
+            if (done === DATA.length) {
+              rows.sort(function (x, y) { return y.v - x.v; });
+              try { sessionStorage.setItem('bm_stats', JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) {}
+              renderStats(box, rows, when);
+            } else next();
+          });
+        })(DATA[i++]);
+      }
+    }
+    next();
+  }
+
+  function renderStats(box, rows, when) {
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><p>ما كايناش أرقام دابا.</p>' +
+        '<p class="empty-sub">أول ما يبداو الناس يشوفو ويclicquiw، الأرقام كتبان هنا.</p></div>';
+      return;
+    }
+    var html = '<table class="stats"><thead><tr><th>النشاط</th><th>مشاهدات</th></tr></thead><tbody>';
+    var total = 0;
+    rows.forEach(function (r) {
+      total += r.v;
+      html += '<tr><td><a href="b/' + esc(r.b.s) + '/">' + esc(r.b.n) + '</a></td><td>' + r.v + '</td></tr>';
+    });
+    html += '</tbody><tfoot><tr><th>المجموع</th><th>' + total + '</th></tr></tfoot></table>';
+    html += '<p class="note">تاريخ التقرير: ' + esc(when) + '</p>';
+    box.innerHTML = html;
   }
 
   function viewMissing() {
@@ -1474,9 +1750,13 @@ svg{display:block;flex:none}
       var c = byCatSlug(parts[1]);
       if (c) { document.title = c.name + ' في بني ملال — ' + c.n + ' نشاطا | ' + SITE; viewCategory(c); }
       else viewMissing();
+    } else if (parts[0] === 'fav') {
+      document.title = 'المفضلة — ' + SITE; viewFav();
+    } else if (parts[0] === 'stats') {
+      document.title = 'الإحصائيات — ' + SITE; viewStats();
     } else if (parts[0] === 'b' && parts[1]) {
       var b = bySlug(parts[1]);
-      if (b) viewBusiness(b); else viewMissing();
+      if (b) { location.replace('b/' + b.s + '/'); return; } else viewMissing();
     } else viewMissing();
     window.scrollTo(0, 0);
     var m = document.querySelector('.menu');

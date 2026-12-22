@@ -45,6 +45,11 @@ font-weight:800;font-size:13px;text-align:center;line-height:1.25}
 .crumbs a{color:var(--green);font-weight:700}
 .src{font-size:11.5px;color:var(--muted);margin:10px 0 0}
 .rate{margin:0 0 12px}
+.fav{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 8px;
+background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;
+font-weight:800;font-size:14px;color:var(--green)}
+.fav.on{background:#E7F6EC;border-color:#CBE8D6}
+.cnt{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 0}
 .stars{display:flex;gap:6px;direction:ltr;justify-content:center}
 .star{background:none;border:0;font-size:30px;line-height:1;padding:2px 4px;cursor:pointer;color:#D8D3C6}
 .star.on{color:#E8A317}
@@ -73,10 +78,13 @@ font-weight:800;font-size:13px;text-align:center;line-height:1.25}
       <a class="act act-map" href="https://www.google.com/maps/search/?api=1&query=Café Silver بني ملال بني ملال" target="_blank" rel="noopener nofollow">📍 افتح فـ Google Maps</a><a class="act act-share" href="https://wa.me/?text=Café Silver — https://dalil-beni-mellal.github.io/b/257-caf-silver/" target="_blank" rel="noopener nofollow">شارك</a>
     </div>
   </section>
+  <button class="fav" id="fav" type="button" data-slug="257-caf-silver" data-name="Café Silver"
+    data-cat="مطاعم ومقاهي" data-area=""><span id="favico">♡</span><span id="favtxt">حفظ</span></button>
   <section class="card rate" data-slug="257-caf-silver">
     <div class="stars" id="stars" role="group" aria-label="تقييم النشاط"><button class="star" type="button" data-star="1" aria-label="1">★</button><button class="star" type="button" data-star="2" aria-label="2">★</button><button class="star" type="button" data-star="3" aria-label="3">★</button><button class="star" type="button" data-star="4" aria-label="4">★</button><button class="star" type="button" data-star="5" aria-label="5">★</button></div>
     <p class="rsum" id="rsum">ما زال ما تقيّمش — كن أول واحد</p>
   </section>
+  <p class="cnt" id="cnt" hidden></p>
   <p class="src">المصدر: <a href="https://www.openstreetmap.org/node/4228701853" target="_blank" rel="noopener nofollow">OpenStreetMap</a> · آخر تحقق: 22/12/2026</p>
 </main>
 <footer class="foot">
@@ -133,6 +141,79 @@ font-weight:800;font-size:13px;text-align:center;line-height:1.25}
     });
   }
   if ('requestIdleCallback' in window) requestIdleCallback(read); else setTimeout(read, 900);
+})();
+</script>
+<script>
+(function () {
+  var NS = 'beni-mellal-directory', slug = '257-caf-silver';
+  var fav = document.getElementById('fav'), ico = document.getElementById('favico'), txt = document.getElementById('favtxt');
+  var cnt = document.getElementById('cnt');
+  var KEY = 'bm_fav';
+
+  function readFav() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function writeFav(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+  function isFav() { return readFav().some(function (x) { return x.s === slug; }); }
+  function paintFav() {
+    var on = isFav();
+    if (fav) fav.className = 'fav' + (on ? ' on' : '');
+    if (ico) ico.textContent = on ? '♥' : '♡';
+    if (txt) txt.textContent = on ? 'محفوظ' : 'حفظ';
+  }
+  if (fav) fav.addEventListener('click', function () {
+    var list = readFav().filter(function (x) { return x.s !== slug; });
+    if (!isFav()) {
+      list.push({ s: slug, n: fav.getAttribute('data-name'), c: fav.getAttribute('data-cat'), ar: fav.getAttribute('data-area') });
+    }
+    writeFav(list);
+    paintFav();
+  });
+  paintFav();
+
+  function hit(kind) {
+    try {
+      fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + kind + '-' + slug, { cache: 'no-store' });
+    } catch (e) {}
+  }
+  function read() {
+    var kinds = ['v', 'wa', 'tel', 'map'];
+    Promise.all(kinds.map(function (k) {
+      return fetch('https://abacus.jasoncameron.dev/get/' + NS + '/' + k + '-' + slug)
+        .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+        .then(function (j) { return j.value || 0; })
+        .catch(function () { return null; });
+    })).then(function (v) {
+      if (v[0] === null || (!v[0] && !v[1] && !v[2] && !v[3])) return;
+      var bits = [];
+      if (v[0] > 0) bits.push('شوهد ' + v[0] + ' مرة');
+      if (v[1] > 0) bits.push(v[1] + ' كليك على واتساب');
+      if (v[2] > 0) bits.push(v[2] + ' كليك على الهاتف');
+      if (v[3] > 0) bits.push(v[3] + ' كليك على الخريطة');
+      if (!bits.length) return;
+      cnt.textContent = bits.join(' · ');
+      cnt.hidden = false;
+    });
+  }
+
+  /* one view per browser per day */
+  function view() {
+    var day = new Date().toISOString().slice(0, 10);
+    var key = 'bmv-day-' + slug;
+    var last = null;
+    try { last = localStorage.getItem(key); } catch (e) {}
+    if (last === day) return;
+    try { localStorage.setItem(key, day); } catch (e) {}
+    hit('v');
+  }
+
+  ['tel', 'wa', 'map'].forEach(function (kind) {
+    var sel = kind === 'tel' ? 'a[href^="tel:"]' : (kind === 'wa' ? 'a[href*="wa.me"]' : 'a[href*="google.com/maps"]');
+    document.querySelectorAll(sel).forEach(function (a) {
+      a.addEventListener('click', function () { hit(kind); });
+    });
+  });
+
+  var go = function () { view(); setTimeout(read, 1200); };
+  if ('requestIdleCallback' in window) requestIdleCallback(go); else setTimeout(go, 900);
 })();
 </script>
 </body>
