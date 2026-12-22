@@ -587,6 +587,18 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     'ما قدرناش نجيبو الإحصائيات دابا.': ["Impossible de charger les statistiques pour l'instant.", "We can't load the statistics right now.", 'Non riusciamo a caricare le statistiche ora.', 'No podemos cargar las estadísticas ahora.'],
     'اللائحة محفوظة فهاد التيليفون وفهاد المتصفح بوحدهم، ما كتتبعش لتيليفون آخر.': ['Cette liste reste sur ce téléphone et ce navigateur, elle ne suit pas sur un autre appareil.', 'This list stays on this phone and browser; it does not follow you to another device.', 'Questa lista resta su questo telefono e browser, non ti segue su un altro dispositivo.', 'Esta lista se queda en este teléfono y navegador; no te sigue a otro dispositivo.'],
     'هاد الأرقام تقريبية: زيارة وحدة فكل نهار لكل متصفح، وأي واحد يقدر يزيدها بإعادة التحميل.': ['Ces chiffres sont approximatifs : une visite par jour et par navigateur, et n\'importe qui peut les gonfler en rechargeant la page.', 'These numbers are approximate: one view per browser per day, and anyone can inflate them by reloading.', 'Questi numeri sono approssimativi: una visita al giorno per browser, e chiunque può aumentarli ricaricando.', 'Estas cifras son aproximadas: una visita por navegador y día, y cualquiera puede inflarlas recargando.'],
+    'كنقلبو على الأرقام…': ['Chargement des chiffres…', 'Loading the numbers…', 'Carico i numeri…', 'Cargando las cifras…'],
+    'ما كايناش أرقام دابا.': ["Pas encore de chiffres.", 'No numbers yet.', 'Ancora nessun numero.', 'Todavía no hay cifras.'],
+    'أول ما يبداو الناس يشوفو ويكليكيو، الأرقام كتبان هنا.': ['Dès que les gens consultent et cliquent, les chiffres apparaissent ici.', 'As soon as people view and click, the numbers appear here.', 'Appena la gente guarda e clicca, i numeri compaiono qui.', 'En cuanto la gente mira y hace clic, las cifras aparecen aquí.'],
+    'السيرفيس ديال العدّ ما جاوبش. عاود المحاولة من بعد شوية.': ["Le service de comptage n'a pas répondu. Réessayez dans un moment.", 'The counting service did not answer. Try again in a moment.', 'Il servizio di conteggio non ha risposto. Riprova tra poco.', 'El servicio de conteo no respondió. Inténtalo de nuevo en un momento.'],
+    'بلا نتيجة': ['Aucun résultat', 'No result', 'Nessun risultato', 'Sin resultado'],
+    'دق على القلب ♡ فاي نشاط باش تحفظو، وتلقاه هنا من بعد.': ["Touchez le cœur ♡ sur une fiche pour l'enregistrer, vous la retrouverez ici.", 'Tap the heart ♡ on any listing to save it, and find it here later.', 'Tocca il cuore ♡ su una scheda per salvarla e ritrovarla qui.', 'Toca el corazón ♡ en cualquier ficha para guardarla y encontrarla aquí.'],
+    'جاري تحميل الدليل…': ['Chargement du guide…', 'Loading the directory…', 'Caricamento della guida…', 'Cargando la guía…'],
+    'ما قدرناش نحمّلو البيانات.': ['Impossible de charger les données.', "We couldn't load the data.", 'Non siamo riusciti a caricare i dati.', 'No pudimos cargar los datos.'],
+    'تحقق من الاتصال بالإنترنت وعاود المحاولة.': ['Vérifiez votre connexion et réessayez.', 'Check your connection and try again.', 'Controlla la connessione e riprova.', 'Comprueba tu conexión e inténtalo de nuevo.'],
+    'عاود المحاولة': ['Réessayer', 'Try again', 'Riprova', 'Reintentar'],
+    'حذف': ['Retirer', 'Remove', 'Rimuovi', 'Quitar'],
+    'الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.': ['La page calcule les chiffres une fois et les garde 10 minutes, ce n’est pas du direct.', 'The page loads the numbers once and keeps them for 10 minutes; it is not live.', 'La pagina calcola i numeri una volta e li tiene per 10 minuti, non è in diretta.', 'La página calcula las cifras una vez y las guarda 10 minutos; no es en directo.'],
     'النقل': ['Transport', 'Transport', 'Trasporti', 'Transporte'],
     'طاكسي صغير': ['Petit taxi', 'Petit taxi', 'Taxi piccolo', 'Taxi pequeño'],
     'طاكسي كبير': ['Grand taxi', 'Grand taxi', 'Taxi grande', 'Taxi grande'],
@@ -719,6 +731,8 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     if (m) return unit('نشاطا', m[1]) + ' · ' + unit('تصنيفا', m[2]) + ' · ' + unit('منطقة', m[3]);
     m = t.match(/^(\d+) صيدلية$/);
     if (m) return unit('صيدلية', m[1]);
+    m = t.match(/^تاريخ التقرير: (.+)$/);
+    if (m) return ({ fr: 'Rapport du ', en: 'Report date: ', it: 'Rapporto del ', es: 'Informe del ' })[code] + m[1];
     m = t.match(/^(\d+) محفوظ$/);
     if (m) return m[1] + ({ fr: ' enregistré', en: ' saved', it: ' salvato', es: ' guardado' })[code];
     m = t.match(/^(\d+) إعلان$/);
@@ -1833,7 +1847,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     if (!box) return;
     if (!rows.length) {
       box.innerHTML = '<div class="empty"><p>ما كايناش أرقام دابا.</p>' +
-        '<p class="empty-sub">أول ما يبداو الناس يشوفو ويclicquiw، الأرقام كتبان هنا.</p></div>';
+        '<p class="empty-sub">أول ما يبداو الناس يشوفو ويكليكيو، الأرقام كتبان هنا.</p></div>';
       return;
     }
     function cell(v) { return (v === null || v === undefined) ? '—' : v; }
@@ -1845,7 +1859,8 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
         '</td><td>' + cell(r.wa) + '</td><td>' + cell(r.tel) + '</td><td>' + cell(r.map) + '</td></tr>';
     });
     html += '</tbody><tfoot><tr><th>المجموع</th><th>' + tv + '</th><th>' + tw + '</th><th>' + tt + '</th><th>' + tm + '</th></tr></tfoot></table>';
-    html += '<p class="note">تاريخ التقرير: ' + esc(when) + ' · الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.</p>';
+    html += '<p class="note">تاريخ التقرير: ' + esc(when) + '</p>' +
+      '<p class="note">الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.</p>';
     box.innerHTML = html;
   }
 
