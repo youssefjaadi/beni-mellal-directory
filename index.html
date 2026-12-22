@@ -532,6 +532,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     'قريباً': ['Bientôt', 'Coming soon', 'Prossimamente', 'Próximamente'],
     'حدّث الأرقام': ['Actualiser les chiffres', 'Refresh the numbers', 'Aggiorna i numeri', 'Actualizar los números'],
     'آخر تحديث:': ['Dernière mise à jour :', 'Last updated:', 'Ultimo aggiornamento:', 'Última actualización:'],
+    'تصويرة من صاحب النشاط': ['Photo fournie par le commerçant', 'Photo from the business owner', 'Foto fornita dal titolare', 'Foto del propietario del negocio'],
     'كنقلبو…': ['Recherche…', 'Checking…', 'Ricerca…', 'Buscando…'],
     'كنقلبو على': ['Recherche', 'Checking', 'Ricerca', 'Buscando'],
     'مازال ما تجابوش الأرقام': ['Les chiffres ne sont pas encore chargés', 'The numbers are not loaded yet', 'I numeri non sono ancora caricati', 'Los números aún no se han cargado'],
@@ -1368,6 +1369,8 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
         (b.photo ? '<img class="card-img" src="' + esc(b.photo) + '" alt="" width="800" height="520" loading="lazy" decoding="async">' : '') +
         (b.photo && b.photo_kind === 'category'
           ? '<p class="img-credit">تصويرة التصنيف: <a href="' + esc(b.photo_source || '') + '" target="_blank" rel="noopener nofollow">' + esc(b.photo_author || '') + '</a> · ' + esc(b.photo_license || '') + '</p>' : '') +
+        (b.photo && b.photo_kind === 'real'
+          ? '<p class="img-credit">' + esc(b.photo_credit || 'تصويرة من صاحب النشاط') + '</p>' : '') +
         '<div class="card-top"><div class="tile">' + icon(b.ic, 24) + '</div>' +
           '<div class="card-main"><span class="badge">' + esc(b.u) + '</span>' +
           '<h1 class="biz-name">' + esc(b.n) + '</h1>' +
