@@ -496,6 +496,56 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
 .clockline{max-width:640px;margin:0 auto;padding:0 14px 5px;font-size:11px;line-height:15px;height:20px;color:var(--muted);letter-spacing:.1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .clockline>span{display:inline-block;padding-top:3px;border-top:1px solid var(--line);width:100%;overflow:hidden;text-overflow:ellipsis}
 
+/* ---------- الوثائق المطلوبة ---------- */
+.doc-card{display:flex;align-items:center;gap:12px;background:var(--green);color:#fff;border-radius:18px;
+  padding:14px 16px;margin:12px 0;text-decoration:none;box-shadow:0 6px 18px rgba(27,94,51,.18)}
+.doc-card .dc-emoji{font-size:26px;line-height:1}
+.doc-card .dc-txt{display:flex;flex-direction:column;gap:3px;flex:1}
+.doc-card .dc-txt b{font-size:15px}
+.doc-card .dc-txt span{font-size:12px;opacity:.9}
+.doc-card .dc-arrow{font-size:22px;opacity:.8}
+.doc-disclaimer{background:#F7F5EE;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 12px;line-height:1.7}
+.doc-search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;
+  padding:13px 14px;font:inherit;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.doc-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px}
+.dchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:pointer}
+.dchip b{font-size:11.5px;color:var(--muted);font-weight:800}
+.dchip.on{background:var(--green);border-color:var(--green);color:#fff}
+.dchip.on b{color:#DFF0E4}
+.doc-group{margin:16px 0 4px}
+.doc-cat{font-size:12.5px;font-weight:800;color:var(--green);margin:0 0 9px;letter-spacing:.2px}
+.doc-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:14px 14px;margin:0 0 9px;text-decoration:none;color:inherit;
+  box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.doc-row .dr-txt{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.doc-row .dr-title{font-weight:800;font-size:14.5px;line-height:1.5}
+.doc-row .dr-sub{font-size:12px;color:var(--muted);line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-row .dr-c{flex:0 0 auto;background:#EAF3EC;color:var(--green);border-radius:10px;padding:6px 9px;
+  font-size:11.5px;font-weight:700;display:inline-flex;gap:3px;align-items:baseline}
+.doc-row .dr-c b{font-size:14px}
+.doc-detail{padding:16px 16px 12px}
+.doc-head{margin:0 0 6px}
+.doc-cat-pill{display:inline-block;background:#FBF0E3;color:#8A4B12;border-radius:999px;
+  padding:3px 10px;font-size:11.5px;font-weight:800;margin:0 0 8px}
+.doc-detail h1{font-size:21px;margin:0 0 8px;line-height:1.45}
+.doc-detail .sub{font-size:13px;color:var(--muted);line-height:1.75;margin:0}
+.doc-office,.doc-note{background:#FAF9F4;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:12px 0 0}
+.doc-office .lbl,.doc-note .lbl{display:block;font-size:10.5px;font-weight:800;color:var(--muted);
+  margin-bottom:5px;letter-spacing:.3px}
+.doc-office .val,.doc-note .val{font-size:13px;line-height:1.85;color:#3d4a42}
+.doc-h{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:20px 0 10px;color:var(--green);font-weight:800}
+.doc-h b{background:#EAF3EC;color:var(--green);border-radius:9px;padding:2px 8px;font-size:12px}
+.doc-num{list-style:none;margin:0;padding:0}
+.doc-num li{display:flex;gap:12px;padding:12px 0;border-top:1px solid #EFEBE1}
+.doc-num li:first-child{border-top:0;padding-top:4px}
+.doc-num .dn{flex:0 0 26px;height:26px;border-radius:9px;background:var(--green);color:#fff;
+  display:grid;place-items:center;font-size:12.5px;font-weight:800;margin-top:1px}
+.doc-num .dt{font-size:13.5px;line-height:1.9;color:#22302a}
+.doc-src{margin:16px 0 4px;font-size:12.5px;text-align:end}
+.doc-src a{color:var(--green);font-weight:800;text-decoration:none;border-bottom:1px solid rgba(27,94,51,.3);padding-bottom:1px}
+.doc-src .ar{font-size:11px;opacity:.8}
+
 .visits{font-size:11.5px;color:#9a9a90;margin-top:7px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -536,6 +586,31 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     'قريباً': ['Bientôt', 'Coming soon', 'Prossimamente', 'Próximamente'],
     'حدّث الأرقام': ['Actualiser les chiffres', 'Refresh the numbers', 'Aggiorna i numeri', 'Actualizar los números'],
     'آخر تحديث:': ['Dernière mise à jour :', 'Last updated:', 'Ultimo aggiornamento:', 'Última actualización:'],
+    'الوثائق المطلوبة': ['Documents à fournir', 'Documents required', 'Documenti richiesti', 'Documentos necesarios'],
+    'وثائق': ['documents', 'documents', 'documenti', 'documentos'],
+    'إجراء': ['démarches', 'procedures', 'procedure', 'trámites'],
+    'ورقة': ['documents', 'documents', 'documenti', 'documentos'],
+    'الكل': ['Tout', 'All', 'Tutto', 'Todo'],
+
+    'شنو خاصك تجيب معاك للمكتب': ['Ce qu’il faut apporter au guichet', 'What to bring to the office', 'Cosa portare allo sportello', 'Qué llevar a la oficina'],
+    'شنو خاصك تجيب معاك للمكتب، ورقة بورقة': ['Ce qu’il faut apporter, document par document', 'What to bring, document by document', 'Cosa portare, documento per documento', 'Qué llevar, documento por documento'],
+    'هاد اللوائح مجموعة من مصادر رسمية وكيمكن تتبدل، تأكد مع المكتب قبل ما تمشي.': ['Ces listes viennent de sources officielles et peuvent changer : vérifiez auprès du guichet avant de vous déplacer.', 'These lists come from official sources and can change, so check with the office before you go.', 'Questi elenchi vengono da fonti ufficiali e possono cambiare: verifica allo sportello prima di andare.', 'Estas listas vienen de fuentes oficiales y pueden cambiar: confirma en la oficina antes de ir.'],
+    'قلب على ورقة أو إجراء...': ['Chercher un document ou une démarche...', 'Search a document or a procedure...', 'Cerca un documento o una procedura...', 'Buscar un documento o un trámite...'],
+    'فين كيتعالج': ['Où s’adresser', 'Where to go', 'Dove rivolgersi', 'Dónde dirigirse'],
+    'الوثائق المطلوبة ': ['Documents à fournir', 'Documents required', 'Documenti richiesti', 'Documentos necesarios'],
+    'ملاحظة': ['Remarque', 'Note', 'Nota', 'Nota'],
+    'المصدر': ['Source', 'Source', 'Fonte', 'Fuente'],
+    'ما لقيناش وثائق بهاد الكلمة.': ['Aucun document pour ce mot.', 'No documents for that word.', 'Nessun documento per questa parola.', 'Ningún documento para esa palabra.'],
+    'جرب كلمة أخرى، بحال «جواز» ولا «بطاقة».': ['Essayez un autre mot, par exemple « passeport » ou « carte ».', 'Try another word, such as “passport” or “card”.', 'Prova un’altra parola, per esempio «passaporto» o «carta».', 'Prueba otra palabra, como «pasaporte» o «carta».'],
+    'عدد النتائج: ': ['Résultats : ', 'Results: ', 'Risultati: ', 'Resultados: '],
+    'الإدارة': ['Administration', 'Administration', 'Amministrazione', 'Administración'],
+    'السفر': ['Voyage', 'Travel', 'Viaggio', 'Viaje'],
+    'الأسرة والحالة المدنية': ['Famille et état civil', 'Family and civil status', 'Famiglia e stato civile', 'Familia y estado civil'],
+    'السكن والبناء': ['Logement et construction', 'Housing and building', 'Casa e costruzione', 'Vivienda y construcción'],
+    'السيارة والطريق': ['Voiture et route', 'Car and road', 'Auto e strada', 'Coche y carretera'],
+    'المال': ['Argent', 'Money', 'Denaro', 'Dinero'],
+    'المقاولة': ['Entreprise', 'Business', 'Impresa', 'Empresa'],
+    'التعليم': ['Éducation', 'Education', 'Istruzione', 'Educación'],
     'تصويرة من صاحب النشاط': ['Photo fournie par le commerçant', 'Photo from the business owner', 'Foto fornita dal titolare', 'Foto del propietario del negocio'],
     'كنقلبو…': ['Recherche…', 'Checking…', 'Ricerca…', 'Buscando…'],
     'كنقلبو على': ['Recherche', 'Checking', 'Ricerca', 'Buscando'],
@@ -1417,6 +1492,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       '<div class="menu-panel"><a class="menu-all" href="#/">كل الأنشطة</a>' +
       '<a class="menu-fav" href="#/fav">المفضلة <span class="fav-badge"></span></a>' +
       '<a class="menu-fav" href="#/stats">الإحصائيات</a>' +
+      '<a class="menu-fav" href="#/wata2iq">الوثائق المطلوبة</a>' +
       '<div class="menu-grid">' + links + '</div></div></details>' +
       '</div><div class="clockline"><span id="bmclock"></span></div></header>';
   }
@@ -1839,6 +1915,9 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
         '<p class="hero-sub">' + DATA.length + ' نشاطا · ' + (CATS.length - 1) + ' تصنيفا · ' + areas + ' منطقة</p></div></div>' +
       searchHTML('ابحث عن نشاط أو خدمة...') +
       gardeSlim() +
+      '<a class="doc-card" href="#/wata2iq"><span class="dc-emoji">📄</span>' +
+      '<span class="dc-txt"><b>الوثائق المطلوبة</b><span>شنو خاصك تجيب معاك للمكتب</span></span>' +
+      '<span class="dc-arrow">‹</span></a>' +
       '<nav class="catgrid" aria-label="التصنيفات">' + tiles + '</nav>' +
       '<p class="count">عدد النتائج: <span id="n">0</span></p>' +
       '<div id="list" class="list"></div>' +
@@ -2086,6 +2165,153 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     box.innerHTML = html;
   }
 
+  /* ---------- الوثائق المطلوبة ---------- */
+  var WATA = null;
+
+  function loadWata() {
+    if (WATA) return Promise.resolve(WATA);
+    return loadJSON('wata2iq.json').then(function (d) {
+      WATA = Array.isArray(d) ? d : ((d && d.procedures) || []);
+      return WATA;
+    });
+  }
+
+  function wataOrder(list) {
+    var order = [], seen = {};
+    list.forEach(function (x) {
+      if (!seen[x.category]) { seen[x.category] = 1; order.push(x.category); }
+    });
+    return order;
+  }
+
+  function wataHay(x) {
+    return normBoth(x.title + ' ' + x.subtitle + ' ' + (x.office || '') + ' ' + (x.documents || []).join(' '));
+  }
+
+  function wataMatch(list, q) {
+    var tokens = normBoth(q).split(' ').filter(Boolean);
+    if (!tokens.length) return list;
+    return list.filter(function (x) {
+      var hay = x._hay || (x._hay = wataHay(x));
+      return tokens.every(function (t) { return hay.indexOf(t) > -1; });
+    });
+  }
+
+  function wataCard(x) {
+    var n = (x.documents || []).length;
+    return '<a class="doc-row" href="#/wata2iq/' + esc(x.id) + '">' +
+      '<span class="dr-txt"><span class="dr-title" data-no-i18n>' + esc(x.title) + '</span>' +
+      '<span class="dr-sub" data-no-i18n>' + esc(x.subtitle || '') + '</span></span>' +
+      '<span class="dr-c"><b>' + n + '</b> <span>وثائق</span></span></a>';
+  }
+
+  function wataChips(list, active) {
+    var cats = wataOrder(list);
+    var all = '<button type="button" class="dchip' + (active === '' ? ' on' : '') + '" data-cat="">' +
+      '<span>الكل</span> <b>' + list.length + '</b></button>';
+    return all + cats.map(function (c) {
+      var n = list.filter(function (x) { return x.category === c; }).length;
+      return '<button type="button" class="dchip' + (active === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' +
+        '<span>' + esc(c) + '</span> <b>' + n + '</b></button>';
+    }).join('');
+  }
+
+  function wataListHTML(list, q, active) {
+    var rows = wataMatch(list, q);
+    if (active) rows = rows.filter(function (x) { return x.category === active; });
+    if (!rows.length) {
+      return '<div class="empty"><p>ما لقيناش وثائق بهاد الكلمة.</p>' +
+        '<p class="empty-sub">جرب كلمة أخرى، بحال «جواز» ولا «بطاقة».</p></div>';
+    }
+    if (active) {
+      return '<section class="doc-group">' + rows.map(wataCard).join('') + '</section>';
+    }
+    return wataOrder(rows).map(function (cat) {
+      var rows2 = rows.filter(function (x) { return x.category === cat; });
+      return '<section class="doc-group"><h2 class="doc-cat">' + esc(cat) + '</h2>' +
+        rows2.map(wataCard).join('') + '</section>';
+    }).join('');
+  }
+
+  function viewWata2iq() {
+    cat = '';
+    app.innerHTML = '<main class="wrap">' +
+      '<p class="crumbs"><a href="#/">الرئيسية</a> <span>/</span> الوثائق المطلوبة</p>' +
+      '<div class="hero"><div class="hero-icon">📄</div><div class="hero-txt"><h1>الوثائق المطلوبة</h1>' +
+      '<p class="hero-sub">شنو خاصك تجيب معاك للمكتب، ورقة بورقة</p></div></div>' +
+      '<p class="note doc-disclaimer">هاد اللوائح مجموعة من مصادر رسمية وكيمكن تتبدل، تأكد مع المكتب قبل ما تمشي.</p>' +
+      '<div class="doc-search"><input id="wq" type="search" placeholder="قلب على ورقة أو إجراء..." autocomplete="off"></div>' +
+      '<div class="doc-chips" id="wchips"></div>' +
+      '<p class="count" id="wn"></p>' +
+      '<div id="wlist" class="doc-list"></div>' +
+      '</main>';
+    document.title = 'الوثائق المطلوبة — ' + SITE;
+    var box = document.getElementById('wlist');
+    var num = document.getElementById('wn');
+    var chips = document.getElementById('wchips');
+    var input = document.getElementById('wq');
+    var active = '';
+    box.innerHTML = '<p class="note">كنحمّلو اللائحة…</p>';
+    loadWata().then(function (list) {
+      function paint() {
+        var rows = wataMatch(list, input.value || '');
+        var shown = active ? rows.filter(function (x) { return x.category === active; }) : rows;
+        box.innerHTML = wataListHTML(list, input.value || '', active);
+        chips.innerHTML = wataChips(list, active);
+        var docs = list.reduce(function (a, x) { return a + (x.documents || []).length; }, 0);
+        num.innerHTML = (input.value || active)
+          ? '<span>عدد النتائج:</span> <b>' + shown.length + '</b>'
+          : '<b>' + list.length + '</b> <span>إجراء</span> · <b>' + docs + '</b> <span>ورقة</span>';
+        Array.prototype.forEach.call(chips.querySelectorAll('.dchip'), function (b) {
+          b.addEventListener('click', function () { active = b.getAttribute('data-cat') || ''; paint(); });
+        });
+        if (window.I18N) window.I18N.apply();
+      }
+      input.addEventListener('input', function () { paint(); });
+      paint();
+    }).catch(function () {
+      box.innerHTML = '<div class="empty"><p>ما قدرناش نحمّلو لائحة الوثائق.</p>' +
+        '<p class="empty-sub">تحقق من الاتصال وعاود المحاولة.</p></div>';
+    });
+  }
+
+  function viewWata2iqOne(id) {
+    cat = '';
+    app.innerHTML = '<main class="wrap"><p class="note">كنحمّلو…</p></main>';
+    loadWata().then(function (list) {
+      var x = list.filter(function (p) { return p.id === id; })[0];
+      if (!x) { viewMissing(); return; }
+      var docs = (x.documents || []).map(function (d, i) {
+        return '<li><span class="dn">' + (i + 1) + '</span><span class="dt" data-no-i18n>' + esc(d) + '</span></li>';
+      }).join('');
+      app.innerHTML = '<main class="wrap">' +
+        '<p class="crumbs"><a href="#/">الرئيسية</a> <span>/</span> <a href="#/wata2iq">الوثائق المطلوبة</a>' +
+        ' <span>/</span> <span data-no-i18n>' + esc(x.title) + '</span></p>' +
+        '<article class="card detail doc-detail">' +
+          '<div class="doc-head">' +
+            '<span class="doc-cat-pill">' + esc(x.category) + '</span>' +
+            '<h1 data-no-i18n>' + esc(x.title) + '</h1>' +
+            (x.subtitle ? '<p class="sub" data-no-i18n>' + esc(x.subtitle) + '</p>' : '') +
+          '</div>' +
+          (x.office ? '<div class="doc-office"><span class="lbl">فين كيتعالج</span>' +
+            '<span class="val" data-no-i18n>' + esc(x.office) + '</span></div>' : '') +
+          '<h2 class="doc-h"><span>الوثائق المطلوبة</span><b>' + (x.documents || []).length + '</b></h2>' +
+          '<ol class="doc-num">' + docs + '</ol>' +
+          (x.note ? '<div class="doc-note"><span class="lbl">ملاحظة</span>' +
+            '<span class="val" data-no-i18n>' + esc(x.note) + '</span></div>' : '') +
+          (x.source ? '<p class="doc-src"><a href="' + esc(x.source) + '" target="_blank" rel="noopener nofollow">' +
+            '<span>المصدر</span> <span class="ar">↗</span></a></p>' : '') +
+        '</article>' +
+        '<p class="note">هاد اللوائح مجموعة من مصادر رسمية وكيمكن تتبدل، تأكد مع المكتب قبل ما تمشي.</p>' +
+        '</main>';
+      document.title = x.title + ' — ' + SITE;
+      window.scrollTo(0, 0);
+      if (window.I18N) window.I18N.apply();
+    }).catch(function () {
+      app.innerHTML = '<main class="wrap"><div class="empty"><p>ما قدرناش نحمّلو الوثائق.</p></div></main>';
+    });
+  }
+
   function viewMissing() {
     app.innerHTML = '<main class="wrap"><div class="hero"><div class="hero-icon">' + icon('search', 26) + '</div>' +
       '<div class="hero-txt"><h1>الصفحة غير موجودة</h1><p class="hero-sub">يمكن الرابط قديم أو مكتوب بالخطأ</p></div></div>' +
@@ -2102,6 +2328,9 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       var c = byCatSlug(parts[1]);
       if (c) { document.title = c.name + ' في بني ملال — ' + c.n + ' نشاطا | ' + SITE; viewCategory(c); }
       else viewMissing();
+    } else if (parts[0] === 'wata2iq') {
+      if (parts[1]) { document.title = 'الوثائق المطلوبة — ' + SITE; viewWata2iqOne(parts[1]); }
+      else { document.title = 'الوثائق المطلوبة — ' + SITE; viewWata2iq(); }
     } else if (parts[0] === 'fav') {
       document.title = 'المفضلة — ' + SITE; viewFav();
     } else if (parts[0] === 'stats') {
