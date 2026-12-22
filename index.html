@@ -573,6 +573,20 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
 
     /* ---- categories ---- */
     'الصحة': ['Santé', 'Health', 'Salute', 'Salud'],
+    'الإحصائيات': ['Statistiques', 'Statistics', 'Statistiche', 'Estadísticas'],
+    'المفضلة': ['Favoris', 'Favourites', 'Preferiti', 'Favoritos'],
+    'حفظ': ['Enregistrer', 'Save', 'Salva', 'Guardar'],
+    'محفوظ': ['Enregistré', 'Saved', 'Salvato', 'Guardado'],
+    'النشاط': ['Activité', 'Business', 'Attività', 'Negocio'],
+    'مشاهدات': ['Vues', 'Views', 'Visite', 'Vistas'],
+    'هاتف': ['Téléphone', 'Phone', 'Telefono', 'Teléfono'],
+    'خريطة': ['Carte', 'Map', 'Mappa', 'Mapa'],
+    'المجموع': ['Total', 'Total', 'Totale', 'Total'],
+    'الأرقام التقريبية ديال الزيارات والكليكات': ['Chiffres approximatifs des visites et des clics', 'Approximate visits and clicks', 'Numeri approssimativi di visite e clic', 'Cifras aproximadas de visitas y clics'],
+    'ما زال ما حفظتي حتى واحد.': ["Vous n'avez rien enregistré pour l'instant.", 'You have not saved anything yet.', 'Non hai ancora salvato nulla.', 'Todavía no has guardado nada.'],
+    'ما قدرناش نجيبو الإحصائيات دابا.': ["Impossible de charger les statistiques pour l'instant.", "We can't load the statistics right now.", 'Non riusciamo a caricare le statistiche ora.', 'No podemos cargar las estadísticas ahora.'],
+    'اللائحة محفوظة فهاد التيليفون وفهاد المتصفح بوحدهم، ما كتتبعش لتيليفون آخر.': ['Cette liste reste sur ce téléphone et ce navigateur, elle ne suit pas sur un autre appareil.', 'This list stays on this phone and browser; it does not follow you to another device.', 'Questa lista resta su questo telefono e browser, non ti segue su un altro dispositivo.', 'Esta lista se queda en este teléfono y navegador; no te sigue a otro dispositivo.'],
+    'هاد الأرقام تقريبية: زيارة وحدة فكل نهار لكل متصفح، وأي واحد يقدر يزيدها بإعادة التحميل.': ['Ces chiffres sont approximatifs : une visite par jour et par navigateur, et n\'importe qui peut les gonfler en rechargeant la page.', 'These numbers are approximate: one view per browser per day, and anyone can inflate them by reloading.', 'Questi numeri sono approssimativi: una visita al giorno per browser, e chiunque può aumentarli ricaricando.', 'Estas cifras son aproximadas: una visita por navegador y día, y cualquiera puede inflarlas recargando.'],
     'النقل': ['Transport', 'Transport', 'Trasporti', 'Transporte'],
     'طاكسي صغير': ['Petit taxi', 'Petit taxi', 'Taxi piccolo', 'Taxi pequeño'],
     'طاكسي كبير': ['Grand taxi', 'Grand taxi', 'Taxi grande', 'Taxi grande'],
@@ -705,6 +719,8 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     if (m) return unit('نشاطا', m[1]) + ' · ' + unit('تصنيفا', m[2]) + ' · ' + unit('منطقة', m[3]);
     m = t.match(/^(\d+) صيدلية$/);
     if (m) return unit('صيدلية', m[1]);
+    m = t.match(/^(\d+) محفوظ$/);
+    if (m) return m[1] + ({ fr: ' enregistré', en: ' saved', it: ' salvato', es: ' guardado' })[code];
     m = t.match(/^(\d+) إعلان$/);
     if (m) return unit('إعلان', m[1]);
 
@@ -1018,8 +1034,11 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
   }
   function countOf(kind, slug) {
     return fetch('https://abacus.jasoncameron.dev/get/' + NS + '/' + kind + '-' + slug)
-      .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
-      .then(function (j) { return j.value || 0; })
+      .then(function (r) {
+        if (r.status === 404) return 0;            /* key not created yet: a real zero */
+        if (!r.ok) return null;                    /* throttled or broken: unknown */
+        return r.json().then(function (j) { return j.value || 0; });
+      })
       .catch(function () { return null; });
   }
   function dayKey(slug) { return 'bmv-day-' + slug; }
@@ -1737,29 +1756,77 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     var cache = null;
     try { cache = JSON.parse(sessionStorage.getItem('bm_stats') || 'null'); } catch (e) {}
     var when = new Date().toLocaleDateString('ar-MA');
-    if (cache && cache.at && (Date.now() - cache.at) < 600000) {
+    if (cache && cache.v === 3 && cache.at && (Date.now() - cache.at) < 600000) {
       renderStats(box, cache.rows, when);
       return;
     }
-    var rows = [], i = 0, running = 0, done = 0;
-    var LIMIT = 8;
-    function next() {
-      while (running < LIMIT && i < DATA.length) {
-        (function (b) {
-          running++;
-          countOf('v', b.s).then(function (v) {
-            if (v && v > 0) rows.push({ b: b, v: v });
-            running--; done++;
-            if (done === DATA.length) {
-              rows.sort(function (x, y) { return y.v - x.v; });
-              try { sessionStorage.setItem('bm_stats', JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) {}
-              renderStats(box, rows, when);
-            } else next();
+    var rows = [], idx = 0, running = 0, failed = 0;
+    function finish() {
+      if (failed === DATA.length) { unreachable(box); return; }
+      rows.sort(function (x, y) { return y.v - x.v; });
+      /* let the service breathe after the scan before asking for the click counters */
+      setTimeout(function () {
+        enrich(rows).then(function () {
+          var complete = rows.every(function (r) {
+            return r.wa !== null && r.tel !== null && r.map !== null;
           });
-        })(DATA[i++]);
-      }
+          if (complete) {
+            try { sessionStorage.setItem('bm_stats', JSON.stringify({ v: 3, at: Date.now(), rows: rows })); } catch (e) {}
+          }
+          renderStats(box, rows, when, complete);
+        });
+      }, 3000);
     }
-    next();
+    function pump() {
+      if (idx >= DATA.length && running === 0) { finish(); return; }
+      if (idx < DATA.length && running < 3) {
+        var b = DATA[idx++];
+        running++;
+        countOf('v', b.s).then(function (v) {
+          if (v === null) failed++;
+          else if (v > 0) rows.push({ b: b, v: v });
+          running--;
+        });
+      }
+      setTimeout(pump, 80);
+    }
+    pump();
+  }
+
+  function unreachable(box) {
+    if (!box) return;
+    box.innerHTML = '<div class="empty"><p>ما قدرناش نجيبو الإحصائيات دابا.</p>' +
+      '<p class="empty-sub">السيرفيس ديال العدّ ما جاوبش. عاود المحاولة من بعد شوية.</p></div>';
+  }
+
+  /* fill in whatsapp / phone / maps clicks for the businesses that have views.
+     Sequential with a small gap and one retry: the views pass just made a lot of
+     requests, and a throttled read must never be shown as a real zero. */
+  function readRetry(kind, slug, tries) {
+    tries = tries || 0;
+    return countOf(kind, slug).then(function (v) {
+      if (v !== null || tries >= 3) return v;
+      return new Promise(function (res) { setTimeout(res, 1200 * (tries + 1)); })
+        .then(function () { return readRetry(kind, slug, tries + 1); });
+    });
+  }
+
+  function enrich(rows) {
+    var kinds = ['wa', 'tel', 'map'];
+    var i = 0, k = 0;
+    return new Promise(function (done) {
+      function step() {
+        if (i >= rows.length) { done(); return; }
+        var r = rows[i];
+        if (k >= kinds.length) { i++; k = 0; setTimeout(step, 90); return; }
+        var kind = kinds[k++];
+        readRetry(kind, r.b.s).then(function (v) {
+          r[kind] = v;                       /* null = unknown, not zero */
+          step();
+        });
+      }
+      step();
+    });
   }
 
   function renderStats(box, rows, when) {
@@ -1769,14 +1836,16 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
         '<p class="empty-sub">أول ما يبداو الناس يشوفو ويclicquiw، الأرقام كتبان هنا.</p></div>';
       return;
     }
-    var html = '<table class="stats"><thead><tr><th>النشاط</th><th>مشاهدات</th></tr></thead><tbody>';
-    var total = 0;
+    function cell(v) { return (v === null || v === undefined) ? '—' : v; }
+    var html = '<table class="stats"><thead><tr><th>النشاط</th><th>مشاهدات</th><th>واتساب</th><th>هاتف</th><th>خريطة</th></tr></thead><tbody>';
+    var tv = 0, tw = 0, tt = 0, tm = 0;
     rows.forEach(function (r) {
-      total += r.v;
-      html += '<tr><td><a href="b/' + esc(r.b.s) + '/">' + esc(r.b.n) + '</a></td><td>' + r.v + '</td></tr>';
+      tv += r.v; tw += (r.wa || 0); tt += (r.tel || 0); tm += (r.map || 0);
+      html += '<tr><td><a href="b/' + esc(r.b.s) + '/">' + esc(r.b.n) + '</a></td><td>' + r.v +
+        '</td><td>' + cell(r.wa) + '</td><td>' + cell(r.tel) + '</td><td>' + cell(r.map) + '</td></tr>';
     });
-    html += '</tbody><tfoot><tr><th>المجموع</th><th>' + total + '</th></tr></tfoot></table>';
-    html += '<p class="note">تاريخ التقرير: ' + esc(when) + '</p>';
+    html += '</tbody><tfoot><tr><th>المجموع</th><th>' + tv + '</th><th>' + tw + '</th><th>' + tt + '</th><th>' + tm + '</th></tr></tfoot></table>';
+    html += '<p class="note">تاريخ التقرير: ' + esc(when) + ' · الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.</p>';
     box.innerHTML = html;
   }
 
