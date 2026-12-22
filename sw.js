@@ -1,6 +1,7 @@
-/* دليل بني ملال - service worker (built bm-2026-12-22-8bb809a6) */
-var VERSION = 'bm-2026-12-22-8bb809a6';
-var SHELL = ['./', 'manifest.json', 'data.json', 'garde.json', 'ads.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+/* دليل بني ملال - service worker (built bm-2026-12-22-4265fa8f) */
+var VERSION = 'bm-2026-12-22-4265fa8f';
+var SHELL = ['./', 'manifest.json', 'data.json', 'garde.json', 'ads.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png']
+  .concat('images/cat-banque.jpg','images/cat-boulangerie.jpg','images/cat-bus.jpg','images/cat-cafe.jpg','images/cat-clinique.jpg','images/cat-coiffure.jpg','images/cat-ecole.jpg','images/cat-hammam.jpg','images/cat-hotel.jpg','images/cat-optique.jpg','images/cat-pharmacie.jpg','images/cat-presse.jpg','images/cat-quincaillerie.jpg','images/cat-restaurant.jpg','images/cat-sport.jpg','images/cat-taxi.jpg','images/cat-universite.jpg');
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
