@@ -1,5 +1,5 @@
-/* دليل بني ملال - service worker (built bm-2026-12-22-18cad124) */
-var VERSION = 'bm-2026-12-22-18cad124';
+/* دليل بني ملال - service worker (built bm-2026-12-22-8bb809a6) */
+var VERSION = 'bm-2026-12-22-8bb809a6';
 var SHELL = ['./', 'manifest.json', 'data.json', 'garde.json', 'ads.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', function (e) {
