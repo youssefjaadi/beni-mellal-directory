@@ -492,6 +492,10 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
 .bar{height:8px;border-radius:99px;background:#e7e1d4;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
 
+/* date + clock line under the header */
+.clockline{max-width:640px;margin:0 auto;padding:0 14px 5px;font-size:11px;line-height:15px;height:20px;color:var(--muted);letter-spacing:.1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.clockline>span{display:inline-block;padding-top:3px;border-top:1px solid var(--line);width:100%;overflow:hidden;text-overflow:ellipsis}
+
 .visits{font-size:11.5px;color:#9a9a90;margin-top:7px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -1254,6 +1258,154 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
   }
 
   /* ---------- fragments ---------- */
+  /* date + time, always in Beni Mellal time, in the language the visitor picked */
+  var CLOCK_LOCALES = { ar: 'ar-MA', fr: 'fr-FR', en: 'en-GB', it: 'it-IT', es: 'es-ES' };
+
+  function bmLang() {
+    try { return localStorage.getItem('bm_lang') || 'ar'; } catch (e) { return 'ar'; }
+  }
+
+  function fmtStamp(ms) {
+    var loc = CLOCK_LOCALES[bmLang()] || 'ar-MA';
+    var d = new Date(ms);
+    var parts = new Intl.DateTimeFormat(loc, {
+      timeZone: 'Africa/Casablanca', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    }).formatToParts(d);
+    var date = parts.filter(function (x) {
+      return x.type === 'weekday' || x.type === 'day' || x.type === 'month' || x.type === 'year';
+    }).map(function (x) { return x.value; }).join(' ');
+    var time = new Intl.DateTimeFormat(loc, {
+      timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(d);
+    return date + ' · ' + time;
+  }
+
+  /* ---- weather (Open-Meteo, no key) ---- */
+  var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=32.3373&longitude=-6.3498' +
+    '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min' +
+    '&timezone=Africa%2FCasablanca&forecast_days=1';
+  var WX_TTL = 30 * 60 * 1000;
+  var WX_KEY = 'bm_wx';
+  var wx = null;                     /* {t, code, min, max} once we have one */
+
+  var WX_TEXT = {
+    ar: { 0: 'صافي', 1: 'غائم جزئيا', 2: 'غائم جزئيا', 3: 'غائم', 45: 'ضباب', 48: 'ضباب',
+          51: 'رشات', 53: 'رشات', 55: 'رشات', 61: 'شتا', 63: 'شتا', 65: 'شتا خايب',
+          71: 'تلج', 73: 'تلج', 75: 'تلج', 80: 'زخات', 81: 'زخات', 82: 'زخات قوية',
+          95: 'رعد', 96: 'رعد', 99: 'رعد' },
+    fr: { 0: 'ciel clair', 1: 'peu nuageux', 2: 'peu nuageux', 3: 'couvert', 45: 'brouillard', 48: 'brouillard',
+          51: 'bruine', 53: 'bruine', 55: 'bruine', 61: 'pluie', 63: 'pluie', 65: 'forte pluie',
+          71: 'neige', 73: 'neige', 75: 'neige', 80: 'averses', 81: 'averses', 82: 'fortes averses',
+          95: 'orage', 96: 'orage', 99: 'orage' },
+    en: { 0: 'clear', 1: 'partly cloudy', 2: 'partly cloudy', 3: 'cloudy', 45: 'fog', 48: 'fog',
+          51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 61: 'rain', 63: 'rain', 65: 'heavy rain',
+          71: 'snow', 73: 'snow', 75: 'snow', 80: 'showers', 81: 'showers', 82: 'heavy showers',
+          95: 'thunder', 96: 'thunder', 99: 'thunder' },
+    it: { 0: 'sereno', 1: 'poco nuvoloso', 2: 'poco nuvoloso', 3: 'nuvoloso', 45: 'nebbia', 48: 'nebbia',
+          51: 'pioviggine', 53: 'pioviggine', 55: 'pioviggine', 61: 'pioggia', 63: 'pioggia', 65: 'forte pioggia',
+          71: 'neve', 73: 'neve', 75: 'neve', 80: 'rovesci', 81: 'rovesci', 82: 'forti rovesci',
+          95: 'temporale', 96: 'temporale', 99: 'temporale' },
+    es: { 0: 'despejado', 1: 'poco nuboso', 2: 'poco nuboso', 3: 'nublado', 45: 'niebla', 48: 'niebla',
+          51: 'llovizna', 53: 'llovizna', 55: 'llovizna', 61: 'lluvia', 63: 'lluvia', 65: 'lluvia fuerte',
+          71: 'nieve', 73: 'nieve', 75: 'nieve', 80: 'chubascos', 81: 'chubascos', 82: 'chubascos fuertes',
+          95: 'tormenta', 96: 'tormenta', 99: 'tormenta' }
+  };
+
+  function wxIcon(code) {
+    if (code === 0) return '☀️';
+    if (code === 1 || code === 2) return '🌤️';
+    if (code === 3) return '☁️';
+    if (code === 45 || code === 48) return '🌫️';
+    if (code >= 51 && code <= 57) return '🌦️';
+    if (code >= 61 && code <= 67) return '🌧️';
+    if (code >= 71 && code <= 77) return '❄️';
+    if (code >= 80 && code <= 82) return '🌦️';
+    if (code >= 95) return '⛈️';
+    return '🌡️';
+  }
+
+  function wxReadCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
+      if (c && c.at && (Date.now() - c.at) < WX_TTL) return c;
+    } catch (e) {}
+    return null;
+  }
+
+  function wxLine() {
+    if (!wx) return '';
+    var lang = bmLang();
+    var words = WX_TEXT[lang] || WX_TEXT.ar;
+    var desc = words[wx.code] || '';
+    var t = Math.round(wx.t) + '°';
+    var mm = (wx.min != null && wx.max != null)
+      ? Math.round(wx.min) + '–' + Math.round(wx.max) + '°' : '';
+    return { head: wxIcon(wx.code) + ' ' + t, desc: desc, mm: mm };
+  }
+
+  /* measure a candidate line off-screen: the clock must never wrap or clip */
+  function fitsLine(html, room) {
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:11px';
+    probe.innerHTML = html;
+    document.body.appendChild(probe);
+    var w = probe.offsetWidth;
+    document.body.removeChild(probe);
+    return w <= room;
+  }
+
+  function paintClock() {
+    var el = document.getElementById('bmclock');
+    if (!el) return;
+    var base = esc(fmtStamp(Date.now()));
+    var w = wxLine();
+    if (!w) { el.innerHTML = base; return; }
+    /* numbers inside an RTL line need their own direction or 6-16 flips */
+    var nums = '<span dir="ltr">' + esc(w.head) + '</span>';
+    var mm = w.mm ? ' · <span dir="ltr">' + esc(w.mm) + '</span>' : '';
+    var desc = w.desc ? ' · ' + esc(w.desc) : '';
+    var box = el.parentNode;
+    var room = (box && box.clientWidth) || 360;
+    var variants = [base + ' · ' + nums + desc + mm, base + ' · ' + nums + desc, base + ' · ' + nums];
+    for (var i = 0; i < variants.length; i++) {
+      if (i === variants.length - 1 || fitsLine(variants[i], room)) { el.innerHTML = variants[i]; break; }
+    }
+  }
+
+  function wxFetch() {
+    var c = wxReadCache();
+    if (c) {
+      wx = { t: c.t, code: c.code, min: c.min, max: c.max };
+      paintClock();
+      return;
+    }
+    if (typeof fetch !== 'function' || typeof AbortController !== 'function') return;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 2500);
+    fetch(WX_URL, { signal: ctrl.signal, mode: 'cors' }).then(function (r) {
+      if (!r.ok) throw new Error('wx');
+      return r.json();
+    }).then(function (d) {
+      clearTimeout(timer);
+      var cur = d && d.current, day = d && d.daily;
+      if (!cur || cur.temperature_2m == null) return;
+      var rec = {
+        at: Date.now(),
+        t: cur.temperature_2m,
+        code: cur.weather_code,
+        min: day && day.temperature_2m_min ? day.temperature_2m_min[0] : null,
+        max: day && day.temperature_2m_max ? day.temperature_2m_max[0] : null
+      };
+      wx = rec;
+      try { localStorage.setItem(WX_KEY, JSON.stringify(rec)); } catch (e) {}
+      paintClock();
+    }).catch(function () { clearTimeout(timer); /* stay with date + time only */ });
+  }
+
+  function tickClock() {
+    paintClock();
+  }
+
   function headerHTML() {
     var links = CATS.map(function (c) {
       return '<a href="#/c/' + c.slug + '">' + esc(c.name) + '</a>';
@@ -1266,7 +1418,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       '<a class="menu-fav" href="#/fav">المفضلة <span class="fav-badge"></span></a>' +
       '<a class="menu-fav" href="#/stats">الإحصائيات</a>' +
       '<div class="menu-grid">' + links + '</div></div></details>' +
-      '</div></header>';
+      '</div><div class="clockline"><span id="bmclock"></span></div></header>';
   }
 
   function searchHTML(placeholder) {
@@ -1815,10 +1967,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     try { cache = JSON.parse(sessionStorage.getItem('bm_stats') || 'null'); } catch (e) {}
 
     function stamp(ms) {
-      var d = new Date(ms);
-      var day = d.toLocaleDateString('ar-MA');
-      var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
-      when.innerHTML = '<span>آخر تحديث:</span> ' + day + ' ' + hh + ':' + mm;
+      when.innerHTML = '<span>آخر تحديث:</span> ' + esc(fmtStamp(ms));
     }
 
     if (cache && cache.v === 3 && cache.at && (Date.now() - cache.at) < 600000) {
@@ -1994,6 +2143,9 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     }
     if (!booted) {
       window.addEventListener('hashchange', route);
+      tickClock();
+      setInterval(tickClock, 15000);
+      setTimeout(wxFetch, 0);
       booted = true;
     }
     route();
