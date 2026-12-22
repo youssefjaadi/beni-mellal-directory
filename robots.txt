@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://dalil-beni-mellal.github.io/sitemap.xml

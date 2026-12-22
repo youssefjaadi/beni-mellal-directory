@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dalil-beni-mellal.github.io/</loc><priority>1.0</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/health/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/restaurants-cafes/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/education-training/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/transport-car-rental/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/retail/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/hotels-guesthouses/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/finance-insurance/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/professional-services/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/transport/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/personal-care/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/cars/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/construction/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/c/leisure-sports/</loc><priority>0.9</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/shara-mhmd-alkhams/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/shara-alhsn-althany/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/alshawy/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-aladarsa/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/shara-abd-alkrym-alkhtaby/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-alrmz/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/alhy-alasry/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/znqa-tayf/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-alwfa/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/alhy-aladary/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/shara-mhmd-alsads/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/tryq-mraksh/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-darkwm/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-mymwna/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-alsaada/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/hy-altqdm/</loc><priority>0.7</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/m/awlad-ayad/</loc><priority>0.7</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/b/1-fndq-shms-bny-mlal/</loc><priority>0.8</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/b/2-awzya-kar-lkra-alsyarat/</loc><priority>0.8</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/b/3-afwrar-awtwmwbyl-wkyl-rwnw-wdasya/</loc><priority>0.8</priority></url>
@@ -468,7 +498,7 @@
   <url><loc>https://dalil-beni-mellal.github.io/b/465-kissariat-an-asserdoune-av-med-v/</loc><priority>0.8</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/b/466-ancienne-gare-routire/</loc><priority>0.8</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/b/467-karama-bus-stop/</loc><priority>0.8</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/karama.html</loc><priority>0.6</priority></url>
+  <url><loc>https://dalil-beni-mellal.github.io/naql.html</loc><priority>0.6</priority></url>
   <url><loc>https://dalil-beni-mellal.github.io/map.html</loc><priority>0.6</priority></url>
-  <url><loc>https://dalil-beni-mellal.github.io/karama.html</loc><priority>0.7</priority></url>
-  <url><loc>https://dalil-beni-mellal.github.io/naql.html</loc><priority>0.7</priority></url>
 </urlset>
