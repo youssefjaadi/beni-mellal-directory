@@ -483,6 +483,15 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
 .img-credit{font-size:10.5px;color:var(--muted);margin:-4px 0 10px}
 .act-photo{grid-column:1 / -1;background:#fff;border:1px solid var(--line);color:var(--green)}
 
+/* stats: refresh bar */
+.stats-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.btn-refresh{background:var(--green);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn-refresh[disabled]{opacity:.6}
+.stats-bar .note{margin:0;font-size:12px}
+.prog{margin:8px 0 6px;font-weight:700;color:var(--green)}
+.bar{height:8px;border-radius:99px;background:#e7e1d4;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
+
 .visits{font-size:11.5px;color:#9a9a90;margin-top:7px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -521,6 +530,12 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     /* ---- interface ---- */
     'كل الأنشطة': ['Toutes les activités', 'All places', 'Tutte le attività', 'Todos los negocios'],
     'قريباً': ['Bientôt', 'Coming soon', 'Prossimamente', 'Próximamente'],
+    'حدّث الأرقام': ['Actualiser les chiffres', 'Refresh the numbers', 'Aggiorna i numeri', 'Actualizar los números'],
+    'آخر تحديث:': ['Dernière mise à jour :', 'Last updated:', 'Ultimo aggiornamento:', 'Última actualización:'],
+    'كنقلبو…': ['Recherche…', 'Checking…', 'Ricerca…', 'Buscando…'],
+    'كنقلبو على': ['Recherche', 'Checking', 'Ricerca', 'Buscando'],
+    'مازال ما تجابوش الأرقام': ['Les chiffres ne sont pas encore chargés', 'The numbers are not loaded yet', 'I numeri non sono ancora caricati', 'Los números aún no se han cargado'],
+    'دق على «حدّث الأرقام» باش تجيب الأرقام دابا.': ['Touchez « Actualiser les chiffres » pour les charger maintenant.', 'Tap “Refresh the numbers” to load them now.', 'Tocca « Aggiorna i numeri » per caricarli ora.', 'Toca « Actualizar los números » para cargarlos ahora.'],
     'دليل الأنشطة في بني ملال': ['Guide des activités à Béni Mellal', 'Beni Mellal directory', 'Guida alle attività di Beni Mellal', 'Guía de actividades de Beni Mellal'],
     'ابحث عن نشاط أو خدمة...': ['Rechercher un commerce ou un service...', 'Search a business or a service...', "Cerca un'attività o un servizio...", 'Busca un negocio o un servicio...'],
     'بحث': ['Rechercher', 'Search', 'Cerca', 'Buscar'],
@@ -1777,48 +1792,90 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       '<div class="hero"><div class="hero-icon">📊</div><div class="hero-txt"><h1>الإحصائيات</h1>' +
       '<p class="hero-sub">الأرقام التقريبية ديال الزيارات والكليكات</p></div></div>' +
       '<p class="note">هاد الأرقام تقريبية: زيارة وحدة فكل نهار لكل متصفح، وأي واحد يقدر يزيدها بإعادة التحميل.</p>' +
-      '<div id="stats"><p class="note">كنقلبو على الأرقام…</p></div>' +
+      '<div class="stats-bar">' +
+        '<button class="btn-refresh" id="statgo" type="button">حدّث الأرقام</button>' +
+        '<p class="note" id="statwhen"></p>' +
+      '</div>' +
+      '<div id="statprog" hidden><p class="note prog"><span>كنقلبو على</span> <b id="progn">0</b> / ' + DATA.length + '</p>' +
+      '<div class="bar"><i id="progbar"></i></div></div>' +
+      '<div id="stats"></div>' +
       '</main>';
     document.title = 'الإحصائيات — ' + SITE;
+
     var box = document.getElementById('stats');
+    var btn = document.getElementById('statgo');
+    var when = document.getElementById('statwhen');
+    var prog = document.getElementById('statprog');
+    var progn = document.getElementById('progn');
+    var progbar = document.getElementById('progbar');
     var cache = null;
     try { cache = JSON.parse(sessionStorage.getItem('bm_stats') || 'null'); } catch (e) {}
-    var when = new Date().toLocaleDateString('ar-MA');
+
+    function stamp(ms) {
+      var d = new Date(ms);
+      var day = d.toLocaleDateString('ar-MA');
+      var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+      when.innerHTML = '<span>آخر تحديث:</span> ' + day + ' ' + hh + ':' + mm;
+    }
+
     if (cache && cache.v === 3 && cache.at && (Date.now() - cache.at) < 600000) {
-      renderStats(box, cache.rows, when);
-      return;
+      renderStats(box, cache.rows, new Date(cache.at).toLocaleDateString('ar-MA'));
+      stamp(cache.at);
+    } else {
+      when.textContent = 'مازال ما تجابوش الأرقام';
+      box.innerHTML = '<p class="note">دق على «حدّث الأرقام» باش تجيب الأرقام دابا.</p>';
     }
-    var rows = [], idx = 0, running = 0, failed = 0;
-    function finish() {
-      if (failed === DATA.length) { unreachable(box); return; }
-      rows.sort(function (x, y) { return y.v - x.v; });
-      /* let the service breathe after the scan before asking for the click counters */
-      setTimeout(function () {
-        enrich(rows).then(function () {
-          var complete = rows.every(function (r) {
-            return r.wa !== null && r.tel !== null && r.map !== null;
-          });
-          if (complete) {
-            try { sessionStorage.setItem('bm_stats', JSON.stringify({ v: 3, at: Date.now(), rows: rows })); } catch (e) {}
-          }
-          renderStats(box, rows, when, complete);
-        });
-      }, 3000);
-    }
-    function pump() {
-      if (idx >= DATA.length && running === 0) { finish(); return; }
-      if (idx < DATA.length && running < 3) {
-        var b = DATA[idx++];
-        running++;
-        countOf('v', b.s).then(function (v) {
-          if (v === null) failed++;
-          else if (v > 0) rows.push({ b: b, v: v });
-          running--;
-        });
+
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      btn.textContent = 'كنقلبو…';
+      prog.hidden = false;
+      box.innerHTML = '';
+      scan(function (done, total) {
+        progn.textContent = done;
+        progbar.style.width = Math.round(done * 100 / total) + '%';
+      }).then(function (rows) {
+        prog.hidden = true;
+        btn.disabled = false;
+        btn.textContent = 'حدّث الأرقام';
+        var at = Date.now();
+        renderStats(box, rows, new Date(at).toLocaleDateString('ar-MA'));
+        stamp(at);
+        try { sessionStorage.setItem('bm_stats', JSON.stringify({ v: 3, at: at, rows: rows })); } catch (e) {}
+      });
+    });
+  }
+
+  /* the views pass: 8 requests in flight, paced so the counter service does not throttle us */
+  function scan(tick) {
+    return new Promise(function (resolve) {
+      var rows = [], idx = 0, running = 0, failed = 0, closed = false;
+      function finish() {
+        if (closed) return;
+        closed = true;
+        if (failed === DATA.length) { unreachable(document.getElementById('stats')); resolve([]); return; }
+        rows.sort(function (x, y) { return y.v - x.v; });
+        setTimeout(function () {
+          enrich(rows).then(function () { resolve(rows); });
+        }, 2500);
       }
-      setTimeout(pump, 80);
-    }
-    pump();
+      function pump() {
+        if (idx >= DATA.length && running === 0) { finish(); return; }
+        while (idx < DATA.length && running < 8) {
+          (function (b) {
+            running++;
+            countOf('v', b.s).then(function (v) {
+              if (v === null) failed++;
+              else if (v > 0) rows.push({ b: b, v: v });
+              running--;
+            });
+          })(DATA[idx++]);
+        }
+        if (tick) tick(idx, DATA.length);
+        setTimeout(pump, 60);
+      }
+      pump();
+    });
   }
 
   function unreachable(box) {
@@ -1857,7 +1914,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
     });
   }
 
-  function renderStats(box, rows, when) {
+  function renderStats(box, rows) {
     if (!box) return;
     if (!rows.length) {
       box.innerHTML = '<div class="empty"><p>ما كايناش أرقام دابا.</p>' +
@@ -1873,8 +1930,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
         '</td><td>' + cell(r.wa) + '</td><td>' + cell(r.tel) + '</td><td>' + cell(r.map) + '</td></tr>';
     });
     html += '</tbody><tfoot><tr><th>المجموع</th><th>' + tv + '</th><th>' + tw + '</th><th>' + tt + '</th><th>' + tm + '</th></tr></tfoot></table>';
-    html += '<p class="note">تاريخ التقرير: ' + esc(when) + '</p>' +
-      '<p class="note">الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.</p>';
+    html += '<p class="note">الصفحة كتحسب الأرقام مرة وحدة وكتحفظهم 10 دقايق، ماشي مباشرة.</p>';
     box.innerHTML = html;
   }
 
