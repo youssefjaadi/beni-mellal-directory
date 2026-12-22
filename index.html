@@ -547,6 +547,13 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
 .doc-src .ar{font-size:11px;opacity:.8}
 
 .visits{font-size:11.5px;color:#9a9a90;margin-top:7px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 12px}
+.cblock+.cblock{border-top:1px solid var(--line-2);margin-top:11px;padding-top:11px}
+.crow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cl{font-size:13.5px;font-weight:700;color:var(--text)}
+.cv{font-size:22px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.cn{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+.cunit{font-size:12px;font-weight:600;color:var(--muted);margin-inline-start:5px}
 </style>
 </head>
 <body data-depth="0">
@@ -2038,6 +2045,16 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       '<div class="hero"><div class="hero-icon">📊</div><div class="hero-txt"><h1>الإحصائيات</h1>' +
       '<p class="hero-sub">الأرقام التقريبية ديال الزيارات والكليكات</p></div></div>' +
       '<p class="note">هاد الأرقام تقريبية: زيارة وحدة فكل نهار لكل متصفح، وأي واحد يقدر يزيدها بإعادة التحميل.</p>' +
+      '<section class="ccard" id="ccard" hidden>' +
+        '<div class="cblock" id="cb_opens">' +
+          '<div class="crow"><span class="cl">فتحات الصفحات</span><b class="cv" id="c_opens">—</b></div>' +
+          '<p class="cn">كل مرة كتحل فيها الصفحة كتزاد وحدة، حتى أنت ملي كتعاود تحملها ولا ترجع ليها.</p>' +
+        '</div>' +
+        '<div class="cblock" id="cb_visitors">' +
+          '<div class="crow"><span class="cl">زوار مختلفين</span><b class="cv" id="c_visitors">—</b></div>' +
+          '<p class="cn">الزائر هو <b>جهاز واحد</b>: كل جهاز كيتحسب مرة وحدة، ولو دخل بزاف من المرات. هاد الرقم ماشي عدد الناس، حيت واحد يقدر يدخل من تيليفون ومن حاسوب.</p>' +
+        '</div>' +
+      '</section>' +
       '<div class="stats-bar">' +
         '<button class="btn-refresh" id="statgo" type="button">حدّث الأرقام</button>' +
         '<p class="note" id="statwhen"></p>' +
@@ -2047,6 +2064,7 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
       '<div id="stats"></div>' +
       '</main>';
     document.title = 'الإحصائيات — ' + SITE;
+    if (window.BM_COUNTERS) window.BM_COUNTERS.paint();
 
     var box = document.getElementById('stats');
     var btn = document.getElementById('statgo');
@@ -2493,6 +2511,51 @@ border-radius:14px;overflow:hidden;font-size:13.5px}
   }
   if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 3000 });
   else setTimeout(run, 1200);
+})();
+</script>
+<script>
+/* الزوار المختلفين: جهاز واحد = زائر واحد. كيتزاد غير مرة فحياة الجهاز. إلا طاح السيرفير ما كيبان والو. */
+(function () {
+  var NS = 'beni-mellal-directory';
+  var API = 'https://abacus.jasoncameron.dev/';
+  var state = { opens: null, visitors: null };
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function req(path) {
+    try {
+      return fetch(API + path, { cache: 'no-store', credentials: 'omit' })
+        .then(function (r) {
+          if (r.status === 404) return 0;          /* key not created yet: a real zero */
+          if (!r.ok) return null;                  /* throttled or broken: unknown, show nothing */
+          return r.json().then(function (j) {
+            return (j && typeof j.value === 'number') ? j.value : null;
+          });
+        })
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function paint() {
+    var card = document.getElementById('ccard');
+    if (!card) return;
+    var bo = document.getElementById('cb_opens'), bv = document.getElementById('cb_visitors');
+    var vo = document.getElementById('c_opens'), vv = document.getElementById('c_visitors');
+    if (bo) bo.hidden = state.opens === null;
+    if (bv) bv.hidden = state.visitors === null;
+    if (vo && state.opens !== null) vo.textContent = fmt(state.opens);
+    if (vv && state.visitors !== null) vv.textContent = fmt(state.visitors);
+    card.hidden = (state.opens === null && state.visitors === null);
+  }
+  window.BM_COUNTERS = { paint: paint, state: state };
+  var id = null;
+  try { id = localStorage.getItem('bm_vid'); } catch (e) {}
+  var fresh = false;
+  if (!id) {
+    id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    fresh = true;
+    try { localStorage.setItem('bm_vid', id); } catch (e) {}
+  }
+  req('get/' + NS + '/visits').then(function (n) { state.opens = n; paint(); });
+  (fresh ? req('hit/' + NS + '/devices') : req('get/' + NS + '/devices'))
+    .then(function (n) { state.visitors = n; paint(); });
 })();
 </script>
 <script>
