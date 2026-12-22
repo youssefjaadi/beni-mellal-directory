@@ -1,6 +1,6 @@
-/* دليل بني ملال - service worker (built bm-2026-12-22-a05fcdac) */
-var VERSION = 'bm-2026-12-22-a05fcdac';
-var SHELL = ['./', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+/* دليل بني ملال - service worker (built bm-2026-12-22-18cad124) */
+var VERSION = 'bm-2026-12-22-18cad124';
+var SHELL = ['./', 'manifest.json', 'data.json', 'garde.json', 'ads.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -24,7 +24,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;      /* never touch cross-origin (visit counter) */
-  var isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') > -1;
+  var isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') > -1 || /\.json$/.test(url.pathname);
   if (isDoc) {
     e.respondWith(fetch(req).then(function (res) {
       var cp = res.clone();
