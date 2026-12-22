@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#123B2A">
+<title>أرقام الدليل</title>
+<style>
+:root{--green:#123B2A;--green-d:#0C2B20;--orange:#C8792A;--orange-d:#B4631C;--cream:#F8F5EC;--line:#EDE8DC;--text:#16241B;--muted:#6E6E66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font-family:Tajawal,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:26px 16px 40px}
+h1{font-size:20px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.cblock+.cblock{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.crow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cl{font-size:13.5px;font-weight:700}
+.cv{font-size:26px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.cn{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+input{width:100%;border:1px solid #E4DCCB;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;background:#fff}
+button{margin-top:10px;width:100%;background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:15px}
+button[disabled]{opacity:.6}
+.err{color:#9A3B2E;font-size:12.5px;margin:8px 0 0;min-height:18px}
+.hide{display:none}
+.foot{margin-top:18px;font-size:11px;color:#9a9a90;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>أرقام الدليل</h1>
+  <p class="sub" id="sub">هاد الصفحة خاصة، ماشي مربوطة مع الموقع.</p>
+
+  <form class="card" id="gate">
+    <label for="p">الكلمة السرية</label>
+    <input id="p" type="password" autocomplete="current-password" inputmode="text" placeholder="···">
+    <button id="go" type="submit">دخول</button>
+    <p class="err" id="err"></p>
+  </form>
+
+  <section class="card hide" id="box">
+    <div class="cblock">
+      <div class="crow"><span class="cl">فتحات الصفحات</span><b class="cv" id="c_opens">—</b></div>
+      <p class="cn">كل مرة كتحل فيها الصفحة كتزاد وحدة، حتى أنت ملي كتعاود تحملها ولا ترجع ليها.</p>
+    </div>
+    <div class="cblock">
+      <div class="crow"><span class="cl">زوار مختلفين</span><b class="cv" id="c_visitors">—</b></div>
+      <p class="cn">الزائر هو جهاز واحد: كل جهاز كيتحسب مرة وحدة، ولو دخل بزاف من المرات. هاد الرقم ماشي عدد الناس.</p>
+    </div>
+    <div class="cblock">
+      <p class="cn" id="when">…</p>
+      <button id="again" type="button" style="background:#F1EADB;color:#123B2A">عاود جيب الأرقام</button>
+    </div>
+  </section>
+
+  <p class="foot">بيانات من مساهمي OpenStreetMap (ODbL)</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SALT = 'b6436cb5160e5e59';
+  var HASH = '2b58b4575925457736673ccf721752678d21a8ddc18a2471cfc96c2c03b2e5c9';
+  var NS = 'beni-mellal-directory';
+  var API = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
+  var KEY = 'bm_stats_ok';
+  var gate = document.getElementById('gate');
+  var box = document.getElementById('box');
+  var err = document.getElementById('err');
+  var when = document.getElementById('when');
+
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }
+  function derive(pass) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pass), { name: 'PBKDF2' }, false, ['deriveBits'])
+      .then(function (k) {
+        return crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt: hexToBytes(SALT), iterations: 120000, hash: 'SHA-256' }, k, 256);
+      })
+      .then(hex);
+  }
+  function hexToBytes(h) {
+    var out = new Uint8Array(h.length / 2);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function num(key) {
+    return fetch(API + key, { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        if (r.status === 404) return 0;
+        if (!r.ok) return null;
+        return r.json().then(function (j) { return (j && typeof j.value === 'number') ? j.value : null; });
+      })
+      .catch(function () { return null; });
+  }
+  function load() {
+    when.textContent = 'كنجيب الأرقام…';
+    Promise.all([num('visits'), num('devices')]).then(function (v) {
+      document.getElementById('c_opens').textContent = v[0] === null ? '—' : fmt(v[0]);
+      document.getElementById('c_visitors').textContent = v[1] === null ? '—' : fmt(v[1]);
+      when.textContent = 'آخر تحديث: ' + new Date().toLocaleString('ar-MA');
+    });
+  }
+  function open() {
+    gate.classList.add('hide');
+    box.classList.remove('hide');
+    document.getElementById('sub').textContent = 'هاد الصفحة خاصة، ماشي مربوطة مع الموقع.';
+    load();
+  }
+  try { if (sessionStorage.getItem(KEY) === '1') open(); } catch (e) {}
+  document.getElementById('again').addEventListener('click', load);
+  gate.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pass = document.getElementById('p').value;
+    if (!pass) return;
+    err.textContent = '';
+    document.getElementById('go').disabled = true;
+    derive(pass).then(function (h) {
+      document.getElementById('go').disabled = false;
+      if (h === HASH) {
+        try { sessionStorage.setItem(KEY, '1'); } catch (e2) {}
+        open();
+      } else {
+        err.textContent = 'الكلمة ماشي هي.';
+        document.getElementById('p').value = '';
+      }
+    }).catch(function () {
+      document.getElementById('go').disabled = false;
+      err.textContent = 'ما قدرناش نتحققو. جرب عاود.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
