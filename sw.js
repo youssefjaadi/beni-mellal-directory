@@ -1,5 +1,5 @@
 /* دليل بني ملال - service worker (built bm2-2026-12-22-8db4b2a9) */
-var VERSION = 'bm2-2026-12-22-8db4b2a9';
+var VERSION = 'bm2-2026-12-23-23b62420';
 var SHELL = ['./', 'karama.html', 'naql.html', 'manifest.json', 'data.json', 'garde.json', 'ads.json', 'wata2iq.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png']
   .concat('images/cat-boulangerie.jpg','images/cat-bus.jpg','images/cat-cafe.jpg','images/cat-cafe2.jpg','images/cat-cafe3.jpg','images/cat-clinique.jpg','images/cat-clinique2.jpg','images/cat-coiffure.jpg','images/cat-ecole.jpg','images/cat-ecole2.jpg','images/cat-ecole3.jpg','images/cat-epicerie1.jpg','images/cat-epicerie2.jpg','images/cat-fastfood1.jpg','images/cat-fastfood2.jpg','images/cat-fastfood3.jpg','images/cat-hammam.jpg','images/cat-hotel.jpg','images/cat-hotel2.jpg','images/cat-hotel3.jpg','images/cat-location1.jpg','images/cat-optique.jpg','images/cat-pharmacie.jpg','images/cat-pharmacie2.jpg','images/cat-pharmacie3.jpg','images/cat-presse.jpg','images/cat-quincaillerie.jpg','images/cat-restaurant.jpg','images/cat-restaurant2.jpg','images/cat-restaurant3.jpg','images/cat-sport.jpg','images/cat-taxi.jpg','images/cat-universite.jpg','images/cat-vetements1.jpg','images/cat-vetements2.jpg','images/cat-vetements3.jpg');
 
